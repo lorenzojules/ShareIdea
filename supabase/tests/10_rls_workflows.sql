@@ -19,8 +19,8 @@ begin
   raise notice 'ok - %', msg;
 end;
 $$;
-grant usage on schema test to anon, authenticated;
-grant execute on all functions in schema test to anon, authenticated;
+grant usage on schema test to anon, authenticated, service_role;
+grant execute on all functions in schema test to anon, authenticated, service_role;
 
 -- Fixtures (as superuser, like Supabase Auth would) ---------------------------
 insert into auth.users (id, email, raw_user_meta_data) values

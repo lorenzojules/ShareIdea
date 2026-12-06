@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
 import type { Database } from "./database.types";
 
-const PUBLIC_PREFIXES = ["/", "/login", "/signup", "/auth", "/ideas", "/u"];
+const PUBLIC_PREFIXES = ["/", "/login", "/signup", "/auth", "/ideas", "/u", "/donate", "/api/stripe/webhook"];
 
 function isPublic(pathname: string) {
   if (pathname === "/") return true;

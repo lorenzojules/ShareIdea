@@ -23,7 +23,7 @@ export async function Nav() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
-      <nav aria-label="Main" className="mx-auto flex max-w-6xl items-center gap-1 px-4 py-3 sm:px-6">
+      <nav aria-label="Main" className="mx-auto flex max-w-6xl flex-wrap items-center gap-1 px-4 py-3 sm:px-6">
         <Link href={userId ? "/feed" : "/"} className="mr-4 flex items-center gap-2 font-semibold text-slate-900">
           <span aria-hidden className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-600 text-sm font-bold text-white">G</span>
           <span className="hidden sm:inline">{t.brandShort}</span>
@@ -35,7 +35,8 @@ export async function Nav() {
             <Link href="/teams" className={btnGhost}>{t.nav.teams}</Link>
           </>
         )}
-        <div className="ml-auto flex items-center gap-1">
+        <Link href="/donate" className={btnGhost}>{t.donate.nav}</Link>
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
           <form action={setLocale}>
             <input type="hidden" name="locale" value={other} />
             <button className={btnGhost} aria-label={`Switch language to ${other === "es" ? "Español" : "English"}`}>

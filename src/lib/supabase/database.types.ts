@@ -1848,6 +1848,7 @@ export type Database = {
         Returns: boolean
       }
       is_blocked_between: { Args: { a: string; b: string }; Returns: boolean }
+      is_blocked_with: { Args: { other: string }; Returns: boolean }
       is_conversation_participant: { Args: { c: string }; Returns: boolean }
       is_group_admin: { Args: { g: string }; Returns: boolean }
       is_group_member: { Args: { g: string }; Returns: boolean }
@@ -1870,11 +1871,41 @@ export type Database = {
         }
         Returns: string
       }
+      my_donations: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          recurring: boolean
+          status: string
+        }[]
+      }
+      my_stripe_customer: { Args: Record<PropertyKey, never>; Returns: string }
       notify: {
         Args: { p_payload: Json; p_type: string; p_user: string }
         Returns: undefined
       }
       project_team: { Args: { p: string }; Returns: string }
+      record_donation: {
+        Args: {
+          p_amount_cents: number
+          p_currency: string
+          p_customer_id?: string
+          p_livemode: boolean
+          p_payment_intent_id?: string
+          p_provider_payment_id: string
+          p_recurring: boolean
+          p_session_id?: string
+          p_subscription_id?: string
+          p_user_id?: string
+        }
+        Returns: boolean
+      }
+      record_donation_refund: {
+        Args: { p_amount_refunded_cents: number; p_payment_intent_id: string }
+        Returns: number
+      }
       renew_idea: { Args: { p_idea: string }; Returns: string }
       start_direct_conversation: { Args: { p_other: string }; Returns: string }
       submit_collaboration_request: {

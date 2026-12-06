@@ -26,7 +26,7 @@ Schema for the rest of the PRD (communities, connections, files, translations, v
 - Trigger guards stop clients from changing server-owned columns (featured period, moderation flags, task fields for non-managers).
 - Server code verifies identity with `auth.getClaims()` (JWT signature), never `getSession()`.
 - Same-site redirect validation, POST-only sign-out with origin check, security headers, generic auth errors.
-- `scripts/test-db.sh` runs 54 RLS/workflow assertions against real Postgres covering the PRD §12 acceptance tests.
+- `scripts/test-db.sh` runs 71 RLS, workflow and donation assertions against real Postgres covering the PRD §12 acceptance tests.
 
 ## Getting started
 
@@ -52,13 +52,31 @@ Grant the first moderator from the SQL editor (never exposed through the API):
 insert into public.user_roles (user_id, role) values ('<user-uuid>', 'admin');
 ```
 
+## Donations (Stripe)
+
+One-time and monthly donations go through Stripe Checkout. Donating unlocks nothing; the core platform is free.
+
+- **Recorded only by the webhook** (`/api/stripe/webhook`) after Stripe's signature is verified. The thank-you page records nothing, so a skipped redirect or a forged request can't create a donation.
+- **Idempotent:** Stripe retries webhooks; each payment is stored once (`unique(provider, provider_payment_id)`).
+- **Isolated:** records live in the `finance` schema, which the public API can't reach. The webhook writes through `record_donation*` functions that only the service role may run. Donors see their own history in Settings and can open Stripe's billing portal to update a card or cancel.
+- **Tax wording:** the donate page says gifts are not tax-deductible until 501(c)(3) recognition. Update `donate.tax` in `src/lib/i18n/dictionaries.ts` once recognised.
+
+Setup (test mode first):
+
+1. Stripe Dashboard → Developers → API keys: copy the **test** secret key into `.env.local` as `STRIPE_SECRET_KEY` (never into chat or git).
+2. Supabase → Project Settings → API keys: copy the **secret** key into `.env.local` as `SUPABASE_SECRET_KEY`.
+3. Local webhook: `stripe listen --forward-to localhost:3000/api/stripe/webhook`, then put the printed `whsec_…` in `STRIPE_WEBHOOK_SECRET`.
+4. Production: Stripe → Webhooks → add `https://<your-domain>/api/stripe/webhook` with events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`, `charge.refunded`; use that endpoint's signing secret in production.
+5. Stripe → Settings → Billing → Customer portal: turn it on (allow card updates and cancellations).
+6. Test card `4242 4242 4242 4242`, any future date, any CVC. Decline card: `4000 0000 0000 0002`.
+
 ## Scripts
 
 | Command | What it does |
 |---|---|
 | `npm run dev` / `build` / `start` | Next.js |
 | `npm run lint` · `npm run typecheck` · `npm test` | ESLint, TypeScript, Vitest |
-| `npm run test:db` | Fresh Postgres DB → migrations → RLS & workflow tests (needs a local superuser; see CI) |
+| `npm run test:db` | Fresh Postgres DB → migrations → RLS, workflow and donation tests (needs a local superuser; see CI) |
 
 ## Next steps (from PRD §11)
 

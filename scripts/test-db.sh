@@ -12,5 +12,8 @@ for f in supabase/migrations/*.sql; do
   echo "applying $(basename "$f")"
   "${PSQL[@]}" -d "$DB" -f "$f"
 done
-"${PSQL[@]}" -d "$DB" -f supabase/tests/10_rls_workflows.sql >/dev/null
+for t in supabase/tests/[1-9]*.sql; do
+  echo "running $(basename "$t")"
+  "${PSQL[@]}" -d "$DB" -f "$t" >/dev/null
+done
 echo "ALL DATABASE TESTS PASSED"
